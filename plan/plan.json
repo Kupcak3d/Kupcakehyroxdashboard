@@ -16,7 +16,30 @@
     "date": "2026-12-19",
     "division": "Open Men",
     "target": "1:20:00",
-    "run_pace": { "min": "5:05", "max": "5:15", "first_km": "5:15", "floor": "5:00" }
+    "run_pace": { "min": "5:05", "max": "5:15", "first_km": "5:15", "floor": "5:00" },
+    "result": {
+      "time": "1:33:16",
+      "source": "hyresult.com",
+      "note": "Lost time on burpees, sandbag lunges and wall balls.",
+      "splits": [
+        { "kind": "run", "n": 1, "time": "2:48", "roxzone": "0:17", "note": "2:48 is short for 1 km, so the first timing mat is probably partway along the run." },
+        { "kind": "station", "key": "ski", "time": "4:22", "roxzone": "0:40" },
+        { "kind": "run", "n": 2, "time": "5:22", "roxzone": "0:12" },
+        { "kind": "station", "key": "sled_push", "time": "3:06", "roxzone": "0:46" },
+        { "kind": "run", "n": 3, "time": "6:03", "roxzone": "0:03" },
+        { "kind": "station", "key": "sled_pull", "time": "3:54", "roxzone": "0:41" },
+        { "kind": "run", "n": 4, "time": "5:54", "roxzone": "0:08" },
+        { "kind": "station", "key": "bbj", "time": "7:39", "roxzone": "0:08" },
+        { "kind": "run", "n": 5, "time": "6:42", "roxzone": "0:27" },
+        { "kind": "station", "key": "row", "time": "5:02", "roxzone": "0:35" },
+        { "kind": "run", "n": 6, "time": "5:45", "roxzone": "0:49" },
+        { "kind": "station", "key": "farmers", "time": "3:02", "roxzone": "0:53" },
+        { "kind": "run", "n": 7, "time": "5:43", "roxzone": "0:54" },
+        { "kind": "station", "key": "lunges", "time": "2:40", "roxzone": "4:59", "flag": "The timing mat split looks off: 2:40 is very fast for 100 m of lunges and 4:59 is a long transition. Together they are 7:39." },
+        { "kind": "run", "n": 8, "time": "6:29", "roxzone": "0:00" },
+        { "kind": "station", "key": "wall_balls", "time": "7:20" }
+      ]
+    }
   },
   "athlete": {
     "max_hr": 190,

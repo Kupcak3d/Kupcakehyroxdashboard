@@ -14,14 +14,14 @@
 <main class="viz-root">
   <header class="hero">
     <div class="hero-top">
-      <span class="eyebrow"><span class="bolt" aria-hidden="true"></span>Race day countdown</span>
-      <span class="live"><span class="dot"></span>Live</span>
+      <span class="eyebrow" id="hero-eyebrow"><span class="bolt" aria-hidden="true"></span>Race day countdown</span>
+      <span class="live" id="live"><span class="dot"></span>Live</span>
     </div>
     <div class="hero-body">
       <div class="hero-left">
         <h1>Hyrox <em>Vancouver</em></h1>
         <div class="hero-main">
-          <div class="countdown" role="timer" aria-label="Time to race day">
+          <div class="countdown" id="countdown" role="timer" aria-label="Time to race day">
             <div class="unit"><span id="days">–</span><small>Days</small></div>
             <div class="unit"><span id="hrs">–</span><small>Hrs</small></div>
             <div class="unit"><span id="mins">–</span><small>Min</small></div>
@@ -51,6 +51,13 @@
   </header>
 
   <section id="alerts" class="alerts" aria-live="polite"></section>
+
+  <section class="card result" id="result-card" hidden>
+    <h2>Race result</h2>
+    <div class="result-sum" id="result-sum"></div>
+    <div class="table-wrap"><table id="result-splits"></table></div>
+    <p class="hint" id="result-note"></p>
+  </section>
 
   <section class="grid two">
     <article class="card" id="today-card">

@@ -90,6 +90,8 @@ h2::before { content: ""; width: 4px; height: 16px; background: var(--volt); tra
 .countdown span { display: block; font: 800 clamp(40px, 6vw, 64px)/1 var(--display); font-variant-numeric: tabular-nums; }
 .countdown small { display: block; font: 700 12px/1 var(--display); letter-spacing: .2em; text-transform: uppercase; opacity: .7; margin-top: 4px; }
 
+.countdown .unit.finish { min-width: 0; padding: 10px 20px 8px; }
+
 .goal { text-align: right; }
 .goal small { display: block; font: 700 12px/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--text-secondary); }
 .goal b { display: block; font: italic 800 clamp(36px, 5vw, 52px)/1.05 var(--display); font-variant-numeric: tabular-nums; }
@@ -380,3 +382,15 @@ footer a { color: inherit; }
 }
 .toast b { color: var(--good); }
 .toast a { color: var(--volt); }
+
+/* ---------- race result ---------- */
+
+.result .result-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.result .tile { background: rgba(255, 255, 255, .03); }
+.result tr.station td:first-child { font-weight: 600; }
+.result tr.run td { color: var(--text-secondary); }
+.result .flag { color: var(--volt); cursor: help; }
+.result tr.lost td:first-child { box-shadow: inset 3px 0 0 var(--critical); }
+.result tr.lost td:first-child::after { content: "lost most"; margin-left: 8px; color: var(--critical); font: 700 11px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; }
+.result .tile .value { font-size: clamp(32px, 9vw, 46px); }
+.result .table-wrap + .hint { margin-top: 12px; }
