@@ -119,7 +119,9 @@ def lines(mood, action, session, factors, gear_rows, week, total_weeks, plan_rac
     if not factors:
         out.append("No Garmin data yet, so I'm guessing how I feel.")
 
-    if action == "race":
+    if plan_race.get("result") and action in ("race", "rest", "recover"):
+        out.insert(0, f"Race done: {plan_race['result']['time']}. Medal earned. Feet up, you've got nothing left to prove this week.")
+    elif action == "race":
         out.append(f"Race day. {plan_race['target'].removesuffix(':00')} is out there. Go get it.")
     elif action == "recover":
         out.append(f"{title} is done. Refuel and put the feet up.")

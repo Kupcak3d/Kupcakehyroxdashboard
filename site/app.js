@@ -18,6 +18,7 @@ function render(d) {
   $("alerts").innerHTML = d.alerts.map((a) =>
     `<div class="alert ${a.level}"><b>${a.level === "serious" ? "⚠ Act" : "△ Note"}</b><span>${esc(a.text)}</span></div>`).join("");
 
+  renderResult(d);
   renderToday(d);
   renderUpcoming(d);
   renderTiles(d);
@@ -51,8 +52,16 @@ function renderHero(d, cur) {
     $("mins").textContent = pad2(Math.floor(ms / 6e4) % 60);
     $("secs").textContent = pad2(Math.floor(ms / 1e3) % 60);
   };
-  tick();
-  setInterval(tick, 1000);
+  const result = race.result;
+  if (result) {
+    $("hero-eyebrow").lastChild.textContent = "Race done";
+    $("countdown").innerHTML = `<div class="unit finish"><span>${esc(result.time)}</span><small>Finish</small></div>`;
+    $("countdown").setAttribute("aria-label", `Finish time ${result.time}`);
+    $("live").style.display = "none";
+  } else {
+    tick();
+    setInterval(tick, 1000);
+  }
 
   $("goal").textContent = race.target.replace(/^0/, "");
   $("goal-meta").textContent = `${race.division} · ${shortDate(race.date)}`;
@@ -64,6 +73,59 @@ function renderHero(d, cur) {
         const state = wk < cur.week ? "past" : wk === cur.week ? "now" : "";
         return `<span class="wk ${state}${wk === d.weeks.length ? " race" : ""}" title="Week ${wk}">W${wk}</span>`;
       }).join("")}</div></div>`).join("");
+}
+
+// ---------- race result ----------
+
+const secs = (t) => t.split(":").reduce((a, b) => a * 60 + Number(b), 0);
+const fmt = (n) => {
+  n = Math.round(n);
+  const h = Math.floor(n / 3600), m = Math.floor(n / 60) % 60, sec = pad2(n % 60);
+  return h ? `${h}:${pad2(m)}:${sec}` : `${m}:${sec}`;
+};
+const vsTarget = (diff) => {
+  if (Math.abs(diff) < 1) return `<span class="ok">on target</span>`;
+  return `<span class="${diff > 0 ? "bad" : "fast"}">${diff > 0 ? "+" : "−"}${fmt(Math.abs(diff))}</span>`;
+};
+
+function renderResult(d) {
+  const race = d.plan.race, r = race.result;
+  if (!r) return;
+  const names = Object.fromEntries(d.stations.map((s) => [s.key, s]));
+  const runTarget = (secs(race.run_pace.min) + secs(race.run_pace.max)) / 2;
+  const rows = r.splits.map((sp) => {
+    const st = names[sp.key];
+    const target = sp.kind === "run" ? runTarget : st ? secs(st.target) : null;
+    return { ...sp, name: sp.kind === "run" ? `Run ${sp.n}` : st ? st.name : sp.key,
+             s: secs(sp.time), rox: sp.roxzone ? secs(sp.roxzone) : 0, target };
+  });
+  const sum = (list, k) => list.reduce((a, x) => a + (x[k] || 0), 0);
+  const runs = rows.filter((x) => x.kind === "run"), stations = rows.filter((x) => x.kind === "station");
+  const total = secs(r.time), goal = secs(race.target);
+  const parts = [
+    ["Finish", r.time, total - goal, `vs ${race.target.replace(/^0/, "")} goal`],
+    ["Running", fmt(sum(runs, "s")), sum(runs, "s") - sum(runs, "target"), `${fmt(sum(runs, "s") / runs.length)}/km avg`],
+    ["Stations", fmt(sum(stations, "s")), sum(stations, "s") - sum(stations, "target"), "8 stations"],
+    ["Roxzone", fmt(sum(rows, "rox")), sum(rows, "rox") - secs(d.plan.roxzone_target), "transitions"],
+  ];
+  $("result-sum").innerHTML = parts.map(([label, value, diff, foot]) =>
+    `<div class="tile"><div class="label">${label}</div><div class="value">${esc(value)}</div><div class="foot">${vsTarget(diff)} · ${foot}</div></div>`).join("");
+
+  // The three segments that cost the most time against target.
+  const lost = rows.filter((x) => x.target != null).map((x) => ({ x, over: x.s + (x.flag ? x.rox : 0) - x.target }))
+    .sort((a, b) => b.over - a.over).slice(0, 3).filter((l) => l.over > 0).map((l) => l.x);
+  $("result-splits").innerHTML = `<tr><th>Segment</th><th class="num">Time</th><th class="num">Target</th><th>vs target</th><th class="num">Roxzone</th></tr>` +
+    rows.reduce((acc, x) => {
+      acc.html += `<tr class="${x.kind}${lost.includes(x) ? " lost" : ""}"><td>${esc(x.name)}${x.flag || x.note ? ` <span class="flag" title="${esc(x.flag || x.note)}">*</span>` : ""}</td>
+        <td class="num">${esc(x.time)}</td><td class="num">${x.target == null ? "–" : fmt(x.target)}</td>
+        <td>${x.target == null ? "" : vsTarget(x.s + (x.flag ? x.rox : 0) - x.target)}</td><td class="num">${x.rox ? fmt(x.rox) : ""}</td></tr>`;
+      return acc;
+    }, { html: "" }).html;
+  const flagged = rows.filter((x) => x.flag || x.note).map((x) =>
+    `* ${esc(x.name)}: ${esc(x.flag || x.note)}${x.flag ? ` "vs target" uses ${fmt(x.s + x.rox)}.` : ""}`);
+  $("result-note").innerHTML = [esc(r.note || ""), `Highlighted rows lost the most time.`, ...flagged, `Splits from ${esc(r.source)}; they add up to a few seconds more than the finish time because each is rounded.`]
+    .filter(Boolean).join("<br>");
+  $("result-card").hidden = false;
 }
 
 // ---------- bison ----------

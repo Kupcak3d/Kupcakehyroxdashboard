@@ -68,3 +68,10 @@ def test_gear_unlocks_by_week_and_needs_consistency():
     # Week 4 with only one run logged: most past sessions missed, so gear stays locked
     lazy = {x["key"]: x for x in run([act("2026-10-13")], today="2026-11-04")["gear"]}
     assert not lazy["wraps"]["earned"] and "%" in lazy["wraps"]["note"]
+
+
+def test_race_result_line_after_the_race():
+    from hyrox.avatar import lines
+    race = {"target": "1:20:00", "result": {"time": "1:33:16"}}
+    out = lines("ready", "race", {"title": "RACE", "hard": True}, [], [], 10, 10, race)
+    assert any(l.startswith("Race done: 1:33:16") for l in out)
