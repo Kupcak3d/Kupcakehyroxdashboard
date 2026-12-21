@@ -1,0 +1,15 @@
+# Cloudflare Worker that answers the dashboard's "Ask coach" chat box.
+# Deployed by .github/workflows/coach.yml. Secrets (set by that workflow):
+#   ANTHROPIC_API_KEY  key from console.anthropic.com
+#   COACH_PASSCODE     what you type into the chat box once per device
+name = "hyrox-coach"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ALLOWED_ORIGIN = "https://kupcak3d.github.io"
+DATA_URL = "https://kupcak3d.github.io/Kupcakehyroxdashboard/data.json"
+PLAN_URL = "https://raw.githubusercontent.com/Kupcak3d/Kupcakehyroxdashboard/main/plan/plan.json"
+MODEL = "claude-opus-5-5"
+EFFORT = "medium"

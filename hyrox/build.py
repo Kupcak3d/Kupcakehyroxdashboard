@@ -103,6 +103,7 @@ def main(argv=None):
         "today": today.isoformat(),
         "plan": {k: plan[k] for k in ("name", "source", "race", "phases", "roxzone_target")},
         "repo": os.environ.get("GITHUB_REPOSITORY"),
+        "coach_url": plan.get("coach_url") or None,
         "sources": {"activities": activities[-1]["source"] if activities else None,
                     "garmin": bool(well), "station_logs": len(logs)},
         **result,

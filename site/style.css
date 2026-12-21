@@ -394,3 +394,44 @@ footer a { color: inherit; }
 .result tr.lost td:first-child::after { content: "lost most"; margin-left: 8px; color: var(--critical); font: 700 11px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; }
 .result .tile .value { font-size: clamp(32px, 9vw, 46px); }
 .result .table-wrap + .hint { margin-top: 12px; }
+
+/* ---------- coach chat ---------- */
+
+.coach-fab {
+  position: fixed; z-index: 15; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; gap: 8px; padding: 13px 18px 13px 14px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--volt); color: #0a0a0a; font: 800 15px/1 var(--display); letter-spacing: .1em; text-transform: uppercase;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .6), 0 0 0 1px rgba(0, 0, 0, .4);
+}
+.coach-fab:hover { box-shadow: 0 10px 30px rgba(0, 0, 0, .6), 0 6px 24px rgba(232, 255, 58, .3); }
+.coach-fab:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
+.coach-fab[hidden] { display: none; }
+footer { padding-bottom: 72px; }
+
+.sheet.coach { width: min(620px, calc(100% - 32px)); height: min(760px, calc(100dvh - 48px)); }
+.sheet.coach form { height: 100%; max-height: none; }
+.coach-actions { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.coach-log { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; }
+.coach-empty p { margin: 0 0 12px; color: var(--text-secondary); font-size: 15px; line-height: 1.45; }
+.coach-empty .chips { flex-direction: column; align-items: stretch; }
+.msg { max-width: 88%; padding: 10px 13px; border-radius: 14px; font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.user { align-self: flex-end; background: var(--volt); color: #0a0a0a; border-bottom-right-radius: 4px; }
+.msg.assistant { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.msg.pending::after { content: "Thinking"; color: var(--text-secondary); animation: coach-dots 1.2s steps(4) infinite; }
+.msg.error { align-self: stretch; max-width: none; color: var(--critical); background: rgba(255, 77, 77, .08); border: 1px solid rgba(255, 77, 77, .35); }
+@keyframes coach-dots { 0% { content: "Thinking"; } 25% { content: "Thinking."; } 50% { content: "Thinking.."; } 75% { content: "Thinking..."; } }
+@media (prefers-reduced-motion: reduce) { .msg.pending::after { animation: none; content: "Thinking…"; } }
+.coach-setup { padding: 12px 18px; border-top: 1px solid var(--border); font-size: 14px; color: var(--text-secondary); flex: none; }
+.coach-setup p { margin: 0; }
+.coach-setup .field { margin-top: 8px; }
+.coach-setup .ql-token-row .field { margin: 8px 0 0; }
+.coach-setup .ql-token-row .button { margin-top: 8px; }
+.coach-foot { align-items: flex-end; }
+.coach-foot .field { margin: 0; flex: 1; min-width: 0; resize: none; max-height: 140px; line-height: 1.4; }
+.coach-foot .button { padding: 13px 18px; }
+
+@media (max-width: 640px) {
+  .sheet.coach { width: 100%; height: 94dvh; }
+  .coach-fab { padding: 14px; }
+  .coach-fab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
