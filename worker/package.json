@@ -1,0 +1,16 @@
+{
+  "name": "hyrox-coach",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  }
+}

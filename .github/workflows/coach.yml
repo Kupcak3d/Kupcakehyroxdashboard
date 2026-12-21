@@ -1,0 +1,74 @@
+name: Deploy coach chat
+
+# Deploys worker/ (the "Ask coach" chat backend) to Cloudflare Workers.
+# Needs four repository secrets; until they exist this workflow skips without failing:
+#   CLOUDFLARE_API_TOKEN   Cloudflare token from the "Edit Cloudflare Workers" template
+#   CLOUDFLARE_ACCOUNT_ID  Cloudflare account ID
+#   ANTHROPIC_API_KEY      key from console.anthropic.com
+#   COACH_PASSCODE         passcode you type into the chat box once per device
+
+on:
+  push:
+    branches: [main]
+    paths: ["worker/**", ".github/workflows/coach.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coach
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secrets
+        id: check
+        env:
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PASS: ${{ secrets.COACH_PASSCODE }}
+        run: |
+          missing=""
+          [ -n "$CF" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "$ACCT" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          [ -n "$KEY" ] || missing="$missing ANTHROPIC_API_KEY"
+          [ -n "$PASS" ] || missing="$missing COACH_PASSCODE"
+          if [ -n "$missing" ]; then
+            echo "::notice::Coach chat not deployed. Missing repository secrets:$missing"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+
+      - name: Test
+        if: steps.check.outputs.ready == 'true'
+        working-directory: worker
+        run: npm ci && npm test
+
+      - name: Deploy
+        if: steps.check.outputs.ready == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          secrets: |
+            ANTHROPIC_API_KEY
+            COACH_PASSCODE
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          COACH_PASSCODE: ${{ secrets.COACH_PASSCODE }}

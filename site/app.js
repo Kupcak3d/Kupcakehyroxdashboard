@@ -28,6 +28,7 @@ function render(d) {
   renderRecovery(d);
   renderChanges(d);
   renderPlan(d);
+  if (typeof initCoach === "function") initCoach(d);
 
   const src = [];
   const actSrc = { garmin: "Garmin", strava: "Strava" }[d.sources.activities];

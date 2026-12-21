@@ -105,3 +105,32 @@ python -m pytest -q
 python -m hyrox.build --offline          # rebuild from cached data/ without network
 python -m http.server -d site 8000       # open http://localhost:8000
 ```
+
+## Ask coach (AI chat)
+
+The **Ask coach** button opens a chat with Claude that can see your plan and this page's latest
+data (sessions, Garmin recovery and workouts, load, station logs, race splits). The page is
+public, so the Anthropic key lives in a small Cloudflare Worker (`worker/`), not in the page.
+The Worker fetches `data.json` and `plan/plan.json` itself and streams the reply back. A
+passcode keeps strangers from using your key. It can't change the plan; ask Claude in the
+project for that.
+
+One-time setup (all in a browser):
+
+1. **Anthropic key:** at [console.anthropic.com](https://console.anthropic.com) add a few dollars
+   of credit and create an API key. This is billed separately from a Claude subscription.
+2. **Cloudflare (free):** sign up at [dash.cloudflare.com](https://dash.cloudflare.com), open
+   **Workers & Pages** once so your `workers.dev` subdomain is created, then under
+   **My Profile → API Tokens** create a token from the **Edit Cloudflare Workers** template.
+   Copy your **Account ID** from the Workers & Pages overview.
+3. **GitHub secrets:** in this repo, **Settings → Secrets and variables → Actions**, add
+   `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `ANTHROPIC_API_KEY`, and `COACH_PASSCODE`
+   (any passphrase you like).
+4. **Deploy:** **Actions → Deploy coach chat → Run workflow**. The log ends with the Worker's
+   URL, like `https://hyrox-coach.<you>.workers.dev`.
+5. **Connect:** put that URL in `plan/plan.json` as `"coach_url"` (or paste it into the chat box),
+   then enter the passcode once per device.
+
+Model and effort are set in `worker/wrangler.toml` (`MODEL`, `EFFORT`). Each question sends the
+plan and dashboard data (roughly 20–30k tokens); follow-ups within 5 minutes reuse it from the
+prompt cache at a tenth of the price.
